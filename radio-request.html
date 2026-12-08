@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>WOODZ — 라디오 원클릭 문자</title>
+<style>
+  /* ==== 리셋 & 공통 (Google Sites 스타일 방어) ==== */
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+    -webkit-text-size-adjust: 100% !important;
+  }
+  *, *::before, *::after { box-sizing: border-box !important; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif !important;
+    line-height: 1.5 !important;
+    color: #222222 !important;
+    font-size: 16px !important;
+  }
+
+  .wrap {
+    width: 100% !important;
+    max-width: 920px !important;
+    margin: 0 auto !important;
+    padding: 12px !important;
+  }
+
+  /* ==== 문구 선택 버튼 ==== */
+  #msg-buttons {
+    display: block !important;
+    margin: 10px 0 !important;
+  }
+
+  #msg-buttons button {
+    display: block !important;
+    width: 100% !important;
+    min-height: 46px !important;
+    padding: 12px 14px !important;
+    margin-bottom: 10px !important;
+    border: 2px solid #cccccc !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+    color: #222222 !important;
+    font-size: 16px !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+    white-space: normal !important;
+    word-break: keep-all !important;
+    cursor: pointer !important;
+  }
+
+  #msg-buttons button.selected {
+    border: 3px solid #2563eb !important;
+    background: #eff6ff !important;
+    font-weight: 700 !important;
+  }
+
+  /* ==== 공지 ==== */
+  .notice {
+    display: block !important;
+    background: #f8f9fa !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 12px !important;
+    padding: 12px !important;
+    margin: 10px 0 16px 0 !important;
+    font-size: 14px !important;
+  }
+  .notice ul { margin: 0 !important; padding-left: 18px !important; }
+  .notice li { margin: 4px 0 !important; }
+
+  /* ==== 시간 버튼 6열 배치 (Google Sites 호환용 inline-block) ==== */
+  #time-grid {
+    display: block !important;
+    width: 100% !important;
+    font-size: 0 !important;
+    margin: 12px 0 !important;
+  }
+
+  .time-btn {
+    display: inline-block !important;
+    width: calc(16.666% - 4px) !important;
+    min-height: 40px !important;
+    margin: 2px !important;
+    padding: 8px 0 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    background: #f1f5f9 !important;
+    color: #1e293b !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    cursor: pointer !important;
+  }
+
+  .time-btn.now {
+    background: #dbeafe !important;
+    border-color: #60a5fa !important;
+    color: #1d4ed8 !important;
+  }
+
+  .time-btn.active {
+    background: #2563eb !important;
+    border-color: #1d4ed8 !important;
+    color: #ffffff !important;
+  }
+
+  /* ==== 선택된 시간대 프로그램 출력 영역 ==== */
+  #program-panel {
+    display: block !important;
+    margin-top: 14px !important;
+    padding: 14px !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 12px !important;
+    background: #fafafa !important;
+  }
+
+  .panel-title {
+    display: block !important;
+    font-weight: 700 !important;
+    margin: 0 0 10px 0 !important;
+    color: #111111 !important;
+    font-size: 15px !important;
+  }
+
+  .pill {
+    display: inline-block !important;
+    padding: 10px 14px !important;
+    margin: 5px 6px 5px 0 !important;
+    text-decoration: none !important;
+    border-radius: 12px !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #1e293b !important;
+    background: #ffffff !important;
+    font-size: 15px !important;
+  }
+
+  footer {
+    display: block !important;
+    margin: 24px 0 10px 0 !important;
+    color: #777777 !important;
+    font-size: 13px !important;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 문구 선택 버튼 -->
+  <div id="msg-buttons">
+    <button type="button" id="btn1" class="selected" onclick="setMsg(1)">WOODZ의 Drowning 신청합니다.</button>
+    <button type="button" id="btn2" onclick="setMsg(2)">WOODZ의 I'll Never Love Again 신청합니다.</button>
+  </div>
+
+  <!-- 공지사항 -->
+  <div class="notice">
+    <ul>
+      <li>위 문구 중 하나를 클릭하세요.</li>
+      <li>시간 버튼을 누르면 아래에 해당 시간대의 라디오 프로그램이 나타나며, 다시 누르면 닫힙니다.</li>
+      <li>프로그램에 어울리는 사연을 함께 보내주세요.</li>
+      <li>자동 전송이 아니므로 사용자가 직접 전송해야 합니다.</li>
+      <li>프로그램 재편성으로 시간대와 프로그램이 맞지 않는 경우 계정주에게 알려주세요.</li>
+    </ul>
+  </div>
+
+  <!-- 6열 시간 버튼 영역 -->
+  <div id="time-grid"></div>
+
+  <!-- 선택된 시간대의 프로그램 목록 패널 -->
+  <div id="program-panel"></div>
+
+  <footer>
+    <span>Google Sites 임베드용 템플릿</span>
+  </footer>
+</div>
+
+<script>
+/* ====== 방송사 데이터 (KBS COOL FM #8910, MBC FM4U #8000, SBS 파워FM #1077) ====== */
+var STATIONS = [
+  { name:"KBS COOL FM", freq:"89.1MHz", sms:"%238910", shows:[
+    ["00:00","01:00","스테이션 제로"],
+    ["01:00","03:00","하하의 슈퍼라디오 (재)"],
+    ["03:00","05:00","사랑하기 좋은 날 이금희입니다 (재)"],
+    ["05:00","07:00","이슬기의 상쾌한 아침"],
+    ["07:00","09:00","조정식의 FM대행진"],
+    ["09:00","11:00","이현우의 음악앨범"],
+    ["11:00","12:00","박명수의 라디오쇼"],
+    ["12:00","14:00","이은지의 가요광장"],
+    ["14:00","16:00","하하의 슈퍼라디오"],
+    ["16:00","18:00","윤정수 남창희의 미스터 라디오"],
+    ["18:00","20:00","사랑하기 좋은 날 이금희입니다"],
+    ["20:00","22:00","오마이걸 효정의 볼륨을 높여요"],
+    ["22:00","24:00","한해의 키스 더 라디오"]
+  ]},
+  { name:"MBC FM4U", freq:"91.9MHz", sms:"%238000", shows:[
+    ["00:00","02:00","친한친구 이현입니다"],
+    ["02:00","03:00","FM영화음악 김세윤입니다"],
+    ["03:00","05:00","음악의 발견"],
+    ["05:00","06:00","K팝 투데이"],
+    ["06:00","07:00","세상을 여는 아침, 이영은입니다"],
+    ["07:00","09:00","굿모닝FM 테이입니다"],
+    ["09:00","11:00","오늘 아침 윤상입니다"],
+    ["11:00","12:00","안녕하세요 이문세입니다"],
+    ["12:00","14:00","정오의 희망곡 김신영입니다"],
+    ["14:00","16:00","두시의 데이트 안영미입니다"],
+    ["16:00","18:00","완벽한 하루 이상순입니다"],
+    ["18:00","20:00","배철수의 음악캠프"],
+    ["20:00","22:00","윤태진의 FM데이트"],
+    ["22:00","24:00","김이나의 별이 빛나는 밤에"]
+  ]},
+  { name:"SBS 파워FM", freq:"107.7MHz", sms:"%231077", shows:[
+    ["00:00","01:00","딘딘의 뮤직하이"],
+    ["01:00","03:00","애프터클럽"],
+    ["03:00","05:00","파워 스테이션"],
+    ["05:00","07:00","이인권의 펀펀투데이"],
+    ["07:00","09:00","김영철의 파워FM"],
+    ["09:00","11:00","아름다운 이 아침, 봉태규입니다"],
+    ["11:00","12:00","박하선의 씨네타운"],
+    ["12:00","14:00","12시엔 주현영"],
+    ["14:00","16:00","두시탈출 컬투쇼"],
+    ["16:00","18:00","황제성의 황제파워"],
+    ["18:00","20:00","박소현의 러브게임"],
+    ["20:00","22:00","웬디의 영스트리트"],
+    ["22:00","23:00","배성재의 텐"],
+    ["23:00","24:00","딘딘의 뮤직하이"]
+  ]}
+];
+
+var MESSAGES = {
+  1: "WOODZ의 Drowning 신청합니다.",
+  2: "WOODZ의 I'll Never Love Again 신청합니다."
+};
+
+var selectedBtn = 1;
+var bodyText = MESSAGES[1];
+var activeHour = new Date().getHours();
+var hourSlots = [];
+
+for (var h = 0; h < 24; h++) {
+  var hh = (h < 10 ? "0" : "") + h;
+  var nextH = (h + 1) % 24;
+  var nextHH = (nextH < 10 ? "0" : "") + nextH;
+  hourSlots.push({
+    shortLabel: hh + ":00",
+    fullLabel: hh + ":00 ~ " + nextHH + ":00",
+    start: h * 60,
+    end: (h + 1) * 60,
+    hour: h
+  });
+}
+
+function toMin(t) {
+  var parts = t.split(":");
+  return Number(parts[0]) * 60 + Number(parts[1]);
+}
+
+function setMsg(which) {
+  selectedBtn = which;
+  bodyText = MESSAGES[which];
+  var b1 = document.getElementById("btn1");
+  var b2 = document.getElementById("btn2");
+  if (b1 && b2) {
+    b1.className = (which === 1) ? "selected" : "";
+    b2.className = (which === 2) ? "selected" : "";
+  }
+  renderPanel();
+}
+
+function buildItemsForSlot(slot) {
+  var items = [];
+  for (var i = 0; i < STATIONS.length; i++) {
+    var st = STATIONS[i];
+    for (var j = 0; j < st.shows.length; j++) {
+      var show = st.shows[j];
+      var s = toMin(show[0]);
+      var e = toMin(show[1]);
+      if (e <= s) e += 1440;
+      if (Math.max(s, slot.start) < Math.min(e, slot.end)) {
+        items.push({
+          sms: st.sms,
+          label: st.name + "(" + st.freq + ") · " + show[2]
+        });
+      }
+    }
+  }
+  items.sort(function(a, b) {
+    return a.label.localeCompare(b.label, "ko");
+  });
+  return items;
+}
+
+function renderGrid() {
+  var gridEl = document.getElementById("time-grid");
+  if (!gridEl) return;
+  gridEl.innerHTML = "";
+  var nowHour = new Date().getHours();
+
+  for (var i = 0; i < hourSlots.length; i++) {
+    (function(slot) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      var cls = "time-btn";
+      if (slot.hour === nowHour) cls += " now";
+      if (slot.hour === activeHour) cls += " active";
+      btn.className = cls;
+      btn.textContent = slot.shortLabel;
+      btn.title = slot.fullLabel;
+
+      btn.onclick = function() {
+        activeHour = (activeHour === slot.hour) ? null : slot.hour;
+        renderGrid();
+        renderPanel();
+      };
+
+      gridEl.appendChild(btn);
+    })(hourSlots[i]);
+  }
+}
+
+function renderPanel() {
+  var panelEl = document.getElementById("program-panel");
+  if (!panelEl) return;
+
+  if (activeHour === null) {
+    panelEl.style.display = "none";
+    return;
+  }
+
+  var slot = hourSlots[activeHour];
+  var nowHour = new Date().getHours();
+  panelEl.style.display = "block";
+  panelEl.innerHTML = "";
+
+  var title = document.createElement("div");
+  title.className = "panel-title";
+  title.textContent = (slot.hour === nowHour)
+    ? "📻 " + slot.fullLabel + " (현재 시간 방송)"
+    : "📻 " + slot.fullLabel + " 방송 목록";
+  panelEl.appendChild(title);
+
+  var items = buildItemsForSlot(slot);
+  if (items.length === 0) {
+    var p = document.createElement("p");
+    p.style.margin = "4px 0";
+    p.style.color = "#666666";
+    p.textContent = "해당 시간대 편성 없음";
+    panelEl.appendChild(p);
+  } else {
+    var encoded = encodeURIComponent(bodyText);
+    for (var i = 0; i < items.length; i++) {
+      var a = document.createElement("a");
+      a.href = "sms:" + items[i].sms + "?body=" + encoded;
+      a.textContent = items[i].label;
+      a.className = "pill";
+      panelEl.appendChild(a);
+    }
+  }
+}
+
+function initApp() {
+  renderGrid();
+  renderPanel();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initApp);
+} else {
+  initApp();
+}
+</script>
+</body>
+</html>
