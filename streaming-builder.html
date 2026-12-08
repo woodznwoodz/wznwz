@@ -1,0 +1,3029 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WOODZ 멀티 플랫폼 스밍리스트 빌더</title>
+  <style>
+    :root {
+      --bg: #f3f4f8;
+      --card: #ffffff;
+      --ink: #2b3042;
+      --muted: #6b7185;
+      --line: #e4e7ef;
+
+      /* 입력(인디고) */
+      --in-600: #5b6bd1;
+      --in-700: #4c5bbf;
+      --in-100: #e6e9fa;
+      --in-50: #f3f4fd;
+      --in-line: #ccd2f1;
+      --in-border: #96a1e0;
+
+      /* 출력(세이지) */
+      --out-700: #3f7a62;
+      --out-600: #4a8a70;
+      --out-100: #e1f0e8;
+      --out-50: #f1f8f4;
+      --out-line: #bcdbca;
+      --out-ink: #2f5d4a;
+
+      /* 상태(차분한 톤) */
+      --warn-bg: #fbf6ea;
+      --warn-border: #ecdcb0;
+      --warn-text: #7a5c1e;
+      --alert-bg: #fbf0f0;
+      --alert-border: #efc9c9;
+      --alert-text: #8a3b3b;
+
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 20px 16px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(43, 48, 66, 0.04);
+    }
+
+    .card-in {
+      border-top: 3px solid var(--in-line);
+    }
+
+    .card-out {
+      border-top: 3px solid var(--out-line);
+      background: #fcfefd;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-title .ttl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .tag-in {
+      background: var(--in-100);
+      color: var(--in-700);
+    }
+
+    .tag-out {
+      background: var(--out-100);
+      color: var(--out-ink);
+    }
+
+    .sub-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--out-ink);
+      margin: 2px 0 6px;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .filter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #f8f9fc;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .toggle-pill.active {
+      background: var(--in-100);
+      border-color: var(--in-line);
+      color: var(--in-700);
+    }
+
+    /* 입력칸: 흰 배경 + 인디고 테두리 */
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 8.5px 10.5px;
+      border: 1.5px solid var(--in-border);
+      border-radius: 9px;
+      font-size: 0.88rem;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    input::placeholder {
+      color: #a3a9bd;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--in-600);
+      box-shadow: 0 0 0 3px rgba(91, 107, 209, 0.14);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      transition: all 0.15s;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 8px 12px;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--in-50);
+      border-color: var(--in-line);
+    }
+
+    .btn-add {
+      background: var(--in-600);
+      color: #fff;
+      padding: 7px 12px;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover:not(:disabled) {
+      background: var(--in-700);
+    }
+
+    .btn-danger-soft {
+      background: #ffffff;
+      color: #a05252;
+      border: 1px solid #ecd3d3;
+      padding: 8px 12px;
+      white-space: nowrap;
+    }
+
+    .btn-danger-soft:hover:not(:disabled) {
+      background: #fbf0f0;
+    }
+
+    .search-guide {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .search-results {
+      max-height: 340px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fafbfd;
+    }
+
+    .result-item:hover {
+      background: var(--in-50);
+      border-color: var(--in-line);
+    }
+
+    .song-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .song-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .song-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.69rem;
+      font-weight: 800;
+      background: var(--in-100);
+      color: var(--in-700);
+      flex-shrink: 0;
+    }
+
+    .song-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .id-dots {
+      display: inline-flex;
+      gap: 4px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .id-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #8d93a8;
+    }
+
+    .id-tag.has-id {
+      background: var(--in-50);
+      border-color: var(--in-line);
+      color: var(--in-700);
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .empty-box {
+      padding: 22px 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      background: #fafbfd;
+    }
+
+    .duration-banner {
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .duration-banner.ready {
+      background: var(--out-50);
+      border-color: var(--out-line);
+      color: var(--out-ink);
+    }
+
+    .duration-main {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .duration-sub {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .target-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .target-row input[type="number"] {
+      width: 68px;
+      padding: 5px 8px;
+      font-weight: 700;
+    }
+
+    .playlist-items {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .pl-item {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+    }
+
+    .pl-num {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--in-600);
+      text-align: center;
+    }
+
+    .pl-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .btn-mini {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 4px 7px;
+      font-size: 0.72rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-mini:hover:not(:disabled) {
+      background: var(--in-50);
+      border-color: var(--in-line);
+    }
+
+    .platform-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 4px;
+      padding: 4px;
+      background: var(--in-50);
+      border: 1px solid var(--in-100);
+      border-radius: 11px;
+    }
+
+    .platform-tab {
+      padding: 9px 8px;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .platform-tab:hover {
+      color: var(--in-700);
+    }
+
+    .platform-tab.active {
+      background: var(--in-600);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(91, 107, 209, 0.3);
+    }
+
+    /* 플랫폼별 대표색 (차분한 톤) */
+    .platform-tab[data-platform="melon"] {
+      background: #e6f7ec;
+      color: #1f8f45;
+    }
+
+    .platform-tab[data-platform="melon"].active {
+      background: #27b155;
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(39, 177, 85, 0.35);
+    }
+
+    .platform-tab[data-platform="genie"] {
+      background: #e7f1fc;
+      color: #2a6fb8;
+    }
+
+    .platform-tab[data-platform="genie"].active {
+      background: #3b8fe0;
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(59, 143, 224, 0.35);
+    }
+
+    .platform-tab[data-platform="bugs"] {
+      background: #fcebea;
+      color: #b93d38;
+    }
+
+    .platform-tab[data-platform="bugs"].active {
+      background: #e6504a;
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(230, 80, 74, 0.35);
+    }
+
+    .missing-alert {
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--alert-bg);
+      border: 1px solid var(--alert-border);
+      color: var(--alert-text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    /* 출력 영역: 세이지 톤 */
+    .link-box-group {
+      --b: var(--out-600);
+      --max-per-row: 4;
+      --row-gap: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 12px;
+      background: var(--out-50);
+      border: 1px solid var(--out-line);
+      border-radius: 11px;
+    }
+
+    .link-box-group[data-p="melon"] { --b: #27b155; }
+    .link-box-group[data-p="genie"] { --b: #3b8fe0; }
+    .link-box-group[data-p="bugs"] { --b: #e6504a; }
+
+    .link-box-group .btn-mini {
+      border-color: var(--out-line);
+      color: var(--out-ink);
+    }
+
+    .link-box-group .btn-mini:hover:not(:disabled) {
+      background: var(--out-100);
+      border-color: var(--out-line);
+    }
+
+    .link-group-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--out-ink);
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--out-line);
+    }
+
+    .link-group-title.first {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    /* 한 줄 최대 4개 나열 원클릭 버튼 행 */
+    .link-row-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--row-gap);
+    }
+
+    .link-chip-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex: 0 0 calc((100% - (var(--max-per-row) - 1) * var(--row-gap)) / var(--max-per-row));
+      max-width: calc((100% - (var(--max-per-row) - 1) * var(--row-gap)) / var(--max-per-row));
+      min-width: 0;
+    }
+
+    .link-go-compact {
+      flex: 1;
+      min-width: 0;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 8px;
+      border-radius: 9px;
+      background: var(--b);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 2px 6px rgba(43, 48, 66, 0.12);
+    }
+
+    .link-go-compact:hover {
+      filter: brightness(0.96);
+    }
+
+    .link-go-compact:active {
+      filter: brightness(0.92);
+    }
+
+    .link-go-sub-compact {
+      font-size: 0.7rem;
+      font-weight: 700;
+      opacity: 0.92;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 640px) {
+      .link-box-group {
+        --max-per-row: 2;
+      }
+    }
+
+    .btn-open-wide {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 11px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid var(--out-line);
+      color: var(--out-ink);
+      font-size: 0.9rem;
+    }
+
+    .btn-open-wide:hover {
+      background: var(--out-100);
+    }
+
+    .link-inline {
+      display: flex;
+      gap: 6px;
+    }
+
+    .link-inline input[readonly] {
+      border-width: 1px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      background: #ffffff;
+      border-color: var(--out-line);
+      color: var(--out-ink);
+    }
+
+    .link-inline input[readonly]:focus {
+      border-color: var(--out-600);
+      box-shadow: 0 0 0 3px rgba(74, 138, 112, 0.14);
+    }
+
+    textarea.output-box {
+      width: 100%;
+      min-height: 260px;
+      padding: 12px 14px;
+      border: 1px solid var(--out-line);
+      border-radius: 11px;
+      background: var(--out-50);
+      color: var(--ink);
+      font-family: 'Pretendard', monospace, sans-serif;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      resize: none;
+      overflow: hidden;
+    }
+
+    textarea.output-box:focus {
+      border-color: var(--out-600);
+      box-shadow: 0 0 0 3px rgba(74, 138, 112, 0.14);
+    }
+
+    .output-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-copy-main {
+      background: var(--out-600);
+      color: #fff;
+      padding: 11px;
+      font-size: 0.9rem;
+    }
+
+    .btn-copy-main:hover:not(:disabled) {
+      background: var(--out-700);
+    }
+
+    .btn-copy-sid {
+      background: #ffffff;
+      color: var(--out-ink);
+      border: 1px solid var(--out-line);
+      padding: 11px;
+      font-size: 0.9rem;
+    }
+
+    .btn-copy-sid:hover:not(:disabled) {
+      background: var(--out-100);
+    }
+
+    .sub-label-in {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--in-700);
+      margin: 10px 0 6px;
+    }
+
+    .pl-item.locked {
+      background: var(--in-50);
+      border-color: var(--in-border);
+    }
+
+    .pl-dur {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .pl-warn {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--alert-text);
+      flex-shrink: 0;
+    }
+
+    .kind-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: #eef0f6;
+      color: #7a8097;
+    }
+
+    .kind-badge.k-required {
+      background: var(--in-100);
+      color: var(--in-700);
+    }
+
+    .kind-badge.k-target {
+      background: #fbe6e6;
+      color: #b8433f;
+    }
+
+    .lock-btn {
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      background: #ffffff;
+      color: var(--in-700);
+      border: 1.5px solid var(--in-line);
+    }
+
+    .lock-btn:hover {
+      background: var(--in-50);
+      border-color: var(--in-border);
+    }
+
+    .lock-btn.on {
+      background: var(--in-600);
+      border-color: var(--in-600);
+      color: #ffffff;
+    }
+
+    .step-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 16px 0 8px;
+    }
+
+    .step-label small {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .step-no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--in-600);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--in-line);
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    button.chip:hover {
+      background: var(--in-50);
+      border-color: var(--in-border);
+    }
+
+    .chip.on {
+      background: var(--in-100);
+      border-color: var(--in-border);
+      color: var(--in-700);
+    }
+
+    .chip-x {
+      cursor: pointer;
+      font-size: 0.72rem;
+      opacity: 0.7;
+    }
+
+    .chip-x:hover {
+      opacity: 1;
+    }
+
+    select {
+      padding: 6px 8px;
+      border: 1.5px solid var(--in-border);
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--in-600);
+      box-shadow: 0 0 0 3px rgba(91, 107, 209, 0.14);
+    }
+
+    .req-results {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .req-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fafbfd;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .req-item small {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .auto-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px;
+      font-size: 0.9rem;
+      background: var(--in-600);
+      color: #fff;
+    }
+
+    .auto-btn:hover:not(:disabled) {
+      background: var(--in-700);
+    }
+
+    .auto-msg {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .auto-msg.ok {
+      display: block;
+      background: var(--out-50);
+      border: 1px solid var(--out-line);
+      color: var(--out-ink);
+    }
+
+    .auto-msg.warn {
+      display: block;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .fan-url-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-open {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid var(--out-line);
+      color: var(--out-ink);
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+
+    .btn-open:hover {
+      background: var(--out-100);
+    }
+
+    .btn-open.disabled {
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    /* ===== 팬용 화면 ===== */
+    .fan {
+      padding: 14px 12px 48px;
+    }
+
+    .fan-wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      --brand: #5b6bd1;
+      --brand-soft: #e6e9fa;
+      --brand-ink: #4c5bbf;
+    }
+
+    .fan-wrap[data-platform="melon"] {
+      --brand: #27b155;
+      --brand-soft: #e6f7ec;
+      --brand-ink: #1f8f45;
+    }
+
+    .fan-wrap[data-platform="genie"] {
+      --brand: #3b8fe0;
+      --brand-soft: #e7f1fc;
+      --brand-ink: #2a6fb8;
+    }
+
+    .fan-wrap[data-platform="bugs"] {
+      --brand: #e6504a;
+      --brand-soft: #fcebea;
+      --brand-ink: #b93d38;
+    }
+
+    .fan-head {
+      text-align: center;
+      margin: 8px 0 18px;
+    }
+
+    .fan-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--in-600);
+    }
+
+    .fan-head h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-top: 4px;
+    }
+
+    .fan-meta {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .fan-banner {
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .fan-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(43, 48, 66, 0.04);
+    }
+
+    .fan-card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .fan-progress {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--brand-ink);
+      background: var(--brand-soft);
+      padding: 2px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .fan-check ol {
+      padding-left: 20px;
+      font-size: 0.88rem;
+      line-height: 1.75;
+    }
+
+    .fan-tabs {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .fan-tab {
+      padding: 13px 6px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      border: none;
+    }
+
+    .fan-tab[data-p="melon"] { background: #e6f7ec; color: #1f8f45; }
+    .fan-tab[data-p="melon"].active { background: #27b155; color: #ffffff; box-shadow: 0 2px 8px rgba(39, 177, 85, 0.35); }
+    .fan-tab[data-p="genie"] { background: #e7f1fc; color: #2a6fb8; }
+    .fan-tab[data-p="genie"].active { background: #3b8fe0; color: #ffffff; box-shadow: 0 2px 8px rgba(59, 143, 224, 0.35); }
+    .fan-tab[data-p="bugs"] { background: #fcebea; color: #b93d38; }
+    .fan-tab[data-p="bugs"].active { background: #e6504a; color: #ffffff; box-shadow: 0 2px 8px rgba(230, 80, 74, 0.35); }
+
+    .fan-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .fan-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      background: #ffffff;
+      color: var(--muted);
+      border: 1.5px solid var(--line);
+    }
+
+    .fan-pill.active {
+      background: var(--brand-soft);
+      color: var(--brand-ink);
+      border-color: var(--brand);
+    }
+
+    .fan-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fan-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 66px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--brand-soft);
+      background: #ffffff;
+      color: var(--ink);
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .fan-step-no {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--brand-soft);
+      color: var(--brand-ink);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .fan-step-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .fan-step-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .fan-step-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .fan-step-state {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--brand-ink);
+      flex-shrink: 0;
+    }
+
+    .fan-step.next {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(43, 48, 66, 0.16);
+    }
+
+    .fan-step.next .fan-step-no {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .fan-step.next .fan-step-sub,
+    .fan-step.next .fan-step-state {
+      color: #ffffff;
+    }
+
+    .fan-step.done {
+      background: var(--out-50);
+      border-color: var(--out-line);
+      color: var(--ink);
+      box-shadow: none;
+    }
+
+    .fan-step.done .fan-step-no {
+      background: var(--out-100);
+      color: var(--out-ink);
+    }
+
+    .fan-step.done .fan-step-sub {
+      color: var(--muted);
+    }
+
+    .fan-step.done .fan-step-state {
+      color: var(--out-ink);
+    }
+
+    .fan-alldone {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: var(--out-50);
+      border: 1px solid var(--out-line);
+      color: var(--out-ink);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .fan-reset {
+      margin-top: 10px;
+      padding: 7px 12px;
+      background: #ffffff;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      font-size: 0.78rem;
+    }
+
+    .fan-details {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 4px 16px;
+      margin-bottom: 10px;
+    }
+
+    .fan-details summary {
+      cursor: pointer;
+      padding: 12px 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .fan-details-body {
+      padding-bottom: 14px;
+      font-size: 0.84rem;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+
+    .fan-details-body ul {
+      padding-left: 18px;
+      margin-bottom: 8px;
+    }
+
+    .fan-copy-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .fan-songs {
+      padding-left: 22px;
+    }
+
+    .fan-songs li {
+      padding: 2px 0;
+    }
+
+    .fan-songs small {
+      color: var(--muted);
+      margin-left: 6px;
+    }
+
+    /* ===== 모바일 (폭 640px 이하) ===== */
+    @media (max-width: 640px) {
+      body {
+        padding: 10px 8px;
+      }
+
+      .card {
+        padding: 14px 12px;
+      }
+
+      header h1 {
+        font-size: 1.1rem;
+      }
+
+      /* iOS 확대 방지 + 터치하기 편한 입력칸 */
+      input[type="text"],
+      input[type="number"],
+      select,
+      textarea {
+        font-size: 16px;
+      }
+
+      /* 플레이리스트: 곡명 줄 + 버튼 줄로 분리, 곡명은 줄바꿈해서 전부 표시 */
+      .pl-item {
+        grid-template-columns: 26px 1fr;
+        row-gap: 6px;
+        padding: 9px 10px;
+      }
+
+      .pl-num {
+        align-self: start;
+        padding-top: 2px;
+      }
+
+      .pl-item .song-title-line {
+        flex-wrap: wrap;
+        row-gap: 4px;
+      }
+
+      .pl-item .song-title {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        word-break: break-word;
+        font-size: 0.98rem;
+      }
+
+      .pl-btns {
+        grid-column: 2;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .pl-btns .btn-mini,
+      .pl-btns .lock-btn {
+        padding: 7px 13px;
+        font-size: 0.82rem;
+      }
+
+      .pl-btns .lock-btn {
+        margin-right: auto;
+      }
+
+      /* 검색 결과: 곡명 줄바꿈 */
+      .result-item {
+        flex-wrap: wrap;
+      }
+
+      .result-item .song-title,
+      .result-item .song-meta {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+      }
+
+      .req-item {
+        flex-wrap: wrap;
+      }
+
+      /* 하단 복사 버튼은 한 줄씩 */
+      .output-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="adminApp">
+    <header>
+      <div>
+        <h1>WOODZ 멀티 플랫폼 스밍리스트 빌더</h1>
+        <p>좌측: 검색 &amp; 플리 구성 · 우측: 플랫폼별 원클릭 URL &amp; 공지 결과</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-secondary" onclick="loadSongsFromSheet()">↻ 시트 데이터 새로고침</button>
+        <button type="button" class="btn-danger-soft" onclick="clearPlaylist()">플리 전체 비우기</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="left-col">
+        <div class="card card-in">
+          <div class="section-title">
+            <span class="ttl"><span class="tag tag-in">입력</span>1. 곡 자동 구성</span>
+          </div>
+
+          <div class="target-row time-row" style="margin-bottom:4px;">
+            <span style="font-weight:800; color:var(--ink);">목표 시간</span>
+            <select id="targetMinSelect" onchange="onTargetMinSelect()">
+              <option value="30">30분</option>
+              <option value="40">40분</option>
+              <option value="50">50분</option>
+              <option value="60" selected>1시간 (60분)</option>
+              <option value="70">70분</option>
+              <option value="80">80분</option>
+              <option value="90">1시간 30분 (90분)</option>
+              <option value="120">2시간 (120분)</option>
+              <option value="custom">직접 입력</option>
+            </select>
+            <span id="targetMinCustomWrap" hidden>
+              <input type="number" id="targetMinInput" value="60" min="5" max="300" oninput="onTargetMinCustom()" />
+              <span>분</span>
+            </span>
+            <span class="search-guide">이 시간 이상이면서 가장 가깝게 채워요.</span>
+          </div>
+
+          <div class="step-label"><span class="step-no">1</span>타겟곡 선택</div>
+          <input type="text" id="targetSearchInput" placeholder="타겟곡 검색 (곡명, 한글 발음)" oninput="renderAutoTitleResults()" />
+          <div id="targetResults" class="req-results"></div>
+          <div id="autoTitleChips" class="chip-wrap" style="margin-top:8px;"></div>
+          <div class="target-row" style="margin-top:10px; margin-bottom:0;">
+            <span>반복 횟수:</span>
+            <input type="number" id="autoRepeatInput" value="3" min="1" max="10" />
+            <span>회</span>
+            <span style="margin-left:8px;">타겟곡 위치:</span>
+            <select id="autoPositionSelect">
+              <option value="front">라운드 맨 앞</option>
+              <option value="spread">라운드 안에 고르게</option>
+            </select>
+          </div>
+
+          <div class="step-label"><span class="step-no">2</span>필수곡 선택 <small>(1회씩 포함)</small></div>
+          <input type="text" id="reqSearchInput" placeholder="필수로 넣을 곡 검색" oninput="renderAutoReqResults()" />
+          <div id="reqResults" class="req-results"></div>
+          <div id="reqChips" class="chip-wrap" style="margin-top:8px;"></div>
+
+          <div class="step-label"><span class="step-no">3</span>추천곡으로 목표 시간 채우기</div>
+          <div class="search-guide">타겟곡과 필수곡을 뺀 나머지 시간을, 위에서 정한 목표 시간 이상이면서 가장 가깝게 추천곡으로 채워요. 마음에 드는 추천곡은 3번 카드에서 [확정]을 누르고 다시 추천하면, 확정하지 않은 추천곡만 새로 뽑아요.</div>
+          <button type="button" class="auto-btn" onclick="buildAutoPlaylist()">추천곡으로 채우기 / 다시 추천</button>
+          <div id="autoResultMsg" class="auto-msg"></div>
+        </div>
+
+        <div class="card card-in">
+          <div class="section-title">
+            <span class="ttl"><span class="tag tag-in">입력</span>2. 곡 직접 검색 및 추가 (보완용)</span>
+            <span id="dbCountLabel" style="font-size:0.82rem; color:var(--muted);">DB 불러오는 중...</span>
+          </div>
+
+          <div class="search-bar">
+            <input
+              type="text"
+              id="songSearchInput"
+              placeholder="곡명, 한글 발음(예: 멀티플라이, 공공삼공), 앨범명 또는 ID 입력"
+              oninput="renderSearchResults()"
+              onkeyup="renderSearchResults()"
+            />
+            <button type="button" class="btn-secondary" onclick="clearSearch()">지우기</button>
+          </div>
+
+          <div class="filter-row">
+            <button type="button" id="titleOnlyBtn" class="toggle-pill" onclick="toggleTitleOnly()">
+              <span>★ 타이틀만 보기</span>
+            </button>
+            <span id="searchGuideText" class="search-guide">띄어쓰기나 한글 발음(멀티플라이, 공공삼공 등)으로도 검색됩니다.</span>
+          </div>
+
+          <div id="searchResults" class="search-results">
+            <div class="empty-box">DB를 불러온 뒤 곡명을 입력하면 결과가 표시됩니다.</div>
+          </div>
+        </div>
+
+        <div class="card card-in">
+          <div class="section-title">
+            <span class="ttl"><span class="tag tag-in">입력</span>3. 플레이리스트 확인·수정 <small id="plTargetLabel" style="font-weight:600;color:var(--muted);">(목표 60분)</small></span>
+            <span id="plCountLabel" style="font-size:0.82rem; color:var(--in-600);">0곡 담김</span>
+          </div>
+
+          <div id="durationBanner" class="duration-banner">
+            <div>
+              <div class="duration-main" id="totalDurationText">00분 00초 / 60분 00초</div>
+              <div class="duration-sub" id="durationGuideText">곡을 추가해 목표 시간을 맞춰주세요.</div>
+            </div>
+            <div class="duration-sub" id="remainingTimeText">남은 시간: 60분 00초</div>
+          </div>
+
+          <div id="playlistItems" class="playlist-items"></div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="card card-out">
+          <div class="section-title">
+            <span class="ttl"><span class="tag tag-out">출력</span>4. 팬용 페이지 주소</span>
+          </div>
+
+          <div class="sub-label-in" style="margin-top:0;">스밍리스트 제목</div>
+          <input type="text" id="listTitleInput" value="WOODZ 1시간 스밍리스트" oninput="titleTouched=true;updateOutput()" />
+
+          <div class="sub-label" style="margin-top:14px;">팬들에게 공유할 주소 (이 주소 하나면 돼요)</div>
+          <div class="link-inline">
+            <input type="text" id="fanUrlInput" readonly placeholder="곡을 담으면 주소가 만들어져요" />
+          </div>
+          <div class="fan-url-actions">
+            <button type="button" class="btn-copy-main" onclick="copyText('fanUrlInput', '팬용 주소를 복사했습니다.')">주소 복사</button>
+            <a id="fanOpenLink" class="btn-open disabled" target="_blank" rel="noopener">팬 화면 미리보기</a>
+          </div>
+          <button type="button" class="btn-open-wide" onclick="downloadFixedFile()">배포용 파일 받기 (열면 바로 팬 화면)</button>
+          <div id="fanUrlNote" class="search-guide" style="margin-top:8px;"></div>
+          <div class="search-guide" style="margin-top:6px;">구글 사이트처럼 주소로 곡 정보를 넘길 수 없는 곳에는 이 파일을 올리세요. 열자마자 지금 구성의 버튼 화면이 나와요. 곡을 바꾸면 다시 받아야 해요. 관리 화면은 이 파일(원본)을 그대로 쓰면 돼요.</div>
+        </div>
+
+        <div class="card card-in">
+          <div class="section-title">
+            <span class="ttl"><span class="tag tag-in">입력</span>5. 공지 복사용 · 플랫폼 선택 (선택사항)</span>
+          </div>
+
+          <div class="platform-tabs" role="tablist">
+            <button type="button" class="platform-tab active" data-platform="melon" onclick="selectPlatform('melon')">멜론</button>
+            <button type="button" class="platform-tab" data-platform="genie" onclick="selectPlatform('genie')">지니</button>
+            <button type="button" class="platform-tab" data-platform="bugs" onclick="selectPlatform('bugs')">벅스</button>
+          </div>
+        </div>
+
+        <div class="card card-out">
+          <div class="section-title">
+            <span class="ttl"><span class="tag tag-out">출력</span>6. 원클릭 링크 &amp; 공지 (복사용)</span>
+          </div>
+
+          <div id="missingIdAlert" class="missing-alert"></div>
+
+          <div class="sub-label">원클릭 링크 — 한 줄에 최대 4개씩 나열됩니다</div>
+          <div id="platformLinksBox" class="link-box-group"></div>
+
+          <div class="sub-label">공지 텍스트</div>
+          <textarea id="outputTextarea" class="output-box" readonly></textarea>
+
+          <div class="output-actions">
+            <button type="button" class="btn-copy-main" onclick="copyText('outputTextarea', '전체 공지 텍스트를 복사했습니다.')">공지 텍스트 복사</button>
+            <button type="button" class="btn-copy-sid" id="copyIdsOnlyBtn" onclick="copyCurrentPlatformIds()">현재 플랫폼 ID만 복사</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fan" id="fanApp" hidden></div>
+
+  <div id="toast" class="toast">복사되었습니다.</div>
+
+  <script>
+    // 배포용 파일을 받으면 아래 값이 채워져서, 열자마자 팬용 버튼 화면이 나옵니다. (관리 화면으로 보려면 주소 끝에 #admin)
+    const ORIGINAL_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    const FIXED_PAYLOAD = "";
+
+    const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzEwUhmbCBT86CyX6dKNtiN9YZOLlZlQvVnT3GzfcdOkKK4P2xNSU98JriDQdPVMs9zyA/exec";
+
+    const SEARCH_ALIAS_GROUPS = [
+      ["multiply", "멀티플라이"],
+      ["drowning", "드로우닝", "드라우닝"],
+      ["beep", "비프"],
+      ["amnesia", "암네지아", "앰네시아"],
+      ["plastic", "플라스틱"],
+      ["glass", "글래스", "글라스"],
+      ["touche", "터치", "투셰"],
+      ["bloodline", "블러드라인"],
+      ["cinema", "시네마"],
+      ["superlazy", "슈퍼레이지"],
+      ["humanextinction", "휴먼익스팅션"],
+      ["smashingconcrete", "스매싱콘크리트"],
+      ["deepdeepsleep", "딥딥슬립"],
+      ["bumpbump", "범프범프"],
+      ["feelike", "필라이크"],
+      ["kissfire", "키스오브파이어", "키스오브화이어"],
+      ["thinkinboutyou", "싱킨어바웃유", "띵킨어바웃유"],
+      ["sourcandy", "사워캔디"],
+      ["lullaby", "룰라비"],
+      ["waiting", "웨이팅"],
+      ["chaser", "체이서"],
+      ["hijack", "하이잭"],
+      ["busted", "버스티드"],
+      ["whoknows", "후노우즈"],
+      ["readytofight", "레디투파이트"],
+      ["betterandbetter", "베터앤베터"],
+      ["different", "디퍼런트"],
+      ["drive", "드라이브"],
+      ["liftup", "리프트업"],
+      ["accident", "액시던트"],
+      ["sweater", "스웨터"],
+      ["recipe", "레시피"],
+      ["pajama", "파자마"],
+      ["toxiclove", "톡식러브"],
+      ["0030", "00:30", "30:00", "서티", "영삼공", "공공삼공"]
+    ];
+
+    const ALIAS_LOOKUP = new Map();
+    SEARCH_ALIAS_GROUPS.forEach(group => {
+      const normalizedGroup = group.map(item => compactKey(item)).filter(Boolean);
+      normalizedGroup.forEach(token => {
+        if (!ALIAS_LOOKUP.has(token)) {
+          ALIAS_LOOKUP.set(token, new Set());
+        }
+        normalizedGroup.forEach(other => ALIAS_LOOKUP.get(token).add(other));
+      });
+    });
+
+    function compactKey(str) {
+      return String(str || "")
+        .normalize("NFC")
+        .toLowerCase()
+        .replace(/['’".,!?()\[\]{}:;\-_/\\~·&+\s]+/g, "")
+        .trim();
+    }
+
+    function roughEnglishToHangul(str) {
+      let s = String(str || "").toLowerCase().replace(/[^a-z]/g, "");
+      if (!s) return "";
+      const rules = [
+        ["tion", "션"], ["ight", "이트"], ["ough", "오"], ["ould", "울드"],
+        ["ch", "치"], ["sh", "시"], ["th", "스"], ["ph", "프"], ["ck", "크"],
+        ["ee", "이"], ["ea", "이"], ["oo", "우"], ["ou", "아우"], ["ow", "오"],
+        ["ai", "아이"], ["ay", "에이"], ["ey", "이"], ["oi", "오이"], ["oy", "오이"],
+        ["a", "아"], ["b", "브"], ["c", "크"], ["d", "드"], ["e", "에"],
+        ["f", "프"], ["g", "그"], ["h", "흐"], ["i", "이"], ["j", "제이"],
+        ["k", "크"], ["l", "르"], ["m", "므"], ["n", "느"], ["o", "오"],
+        ["p", "프"], ["q", "쿠"], ["r", "르"], ["s", "스"], ["t", "트"],
+        ["u", "어"], ["v", "브"], ["w", "우"], ["x", "엑스"], ["y", "이"], ["z", "즈"]
+      ];
+      for (const [en, ko] of rules) {
+        s = s.split(en).join(ko);
+      }
+      return compactKey(s);
+    }
+
+    function expandSearchVariants(rawInput) {
+      const base = compactKey(rawInput);
+      const variants = new Set();
+      if (base) variants.add(base);
+
+      if (ALIAS_LOOKUP.has(base)) {
+        ALIAS_LOOKUP.get(base).forEach(v => variants.add(v));
+      }
+
+      const koPhonetic = roughEnglishToHangul(rawInput);
+      if (koPhonetic) {
+        variants.add(koPhonetic);
+        if (ALIAS_LOOKUP.has(koPhonetic)) {
+          ALIAS_LOOKUP.get(koPhonetic).forEach(v => variants.add(v));
+        }
+      }
+
+      return Array.from(variants);
+    }
+
+    function songMatchesQuery(song, rawQuery) {
+      const qCompact = compactKey(rawQuery);
+      if (!qCompact) return true;
+
+      const fields = [
+        song.title,
+        song.album,
+        song.melon,
+        song.genie,
+        song.bugs
+      ];
+
+      const fieldCompacts = fields.map(f => compactKey(f)).filter(Boolean);
+      if (fieldCompacts.some(fc => fc.includes(qCompact))) {
+        return true;
+      }
+
+      const variants = expandSearchVariants(rawQuery);
+      const songExpanded = new Set();
+      [song.title, song.album].forEach(txt => {
+        const c = compactKey(txt);
+        if (c) {
+          songExpanded.add(c);
+          if (ALIAS_LOOKUP.has(c)) {
+            ALIAS_LOOKUP.get(c).forEach(v => songExpanded.add(v));
+          }
+          const p = roughEnglishToHangul(txt);
+          if (p) songExpanded.add(p);
+        }
+      });
+
+      for (const v of variants) {
+        for (const sv of songExpanded) {
+          if (sv.includes(v) || v.includes(sv)) {
+            return true;
+          }
+        }
+      }
+
+      return false;
+    }
+
+    let allSongs = [];
+    let playlist = [];
+    let currentPlatform = "melon";
+    let titleOnlyFilter = false;
+    let toastTimer = null;
+    let currentLinks = [];
+
+    const PLATFORM_META = {
+      melon: { label: "멜론", idLabel: "멜론 SID", getter: s => s.melon || s.sid || "" },
+      genie: { label: "지니", idLabel: "지니 ID", getter: s => s.genie || "" },
+      bugs:  { label: "벅스", idLabel: "벅스 ID", getter: s => s.bugs || "" }
+    };
+
+    let titleTouched = false;
+
+    function getTargetMin() {
+      const sel = document.getElementById("targetMinSelect").value;
+      const raw = sel === "custom" ? Number(document.getElementById("targetMinInput").value) : Number(sel);
+      return Math.max(5, Math.min(300, Math.floor(raw) || 60));
+    }
+
+    function minLabel(min) {
+      if (min % 60 === 0) return `${min / 60}시간`;
+      if (min > 60) return `${Math.floor(min / 60)}시간 ${min % 60}분`;
+      return `${min}분`;
+    }
+
+    function defaultTitle() {
+      return `WOODZ ${minLabel(getTargetMin())} 스밍리스트`;
+    }
+
+    function onTargetMinChanged() {
+      document.getElementById("plTargetLabel").textContent = `(목표 ${getTargetMin()}분)`;
+      if (!titleTouched) document.getElementById("listTitleInput").value = defaultTitle();
+      updatePlaylistSummary();
+      updateOutput();
+    }
+
+    function onTargetMinSelect() {
+      const sel = document.getElementById("targetMinSelect").value;
+      const wrap = document.getElementById("targetMinCustomWrap");
+      wrap.hidden = sel !== "custom";
+      if (sel === "custom") {
+        const inp = document.getElementById("targetMinInput");
+        inp.focus();
+        inp.select();
+      }
+      onTargetMinChanged();
+    }
+
+    function onTargetMinCustom() {
+      onTargetMinChanged();
+    }
+
+    function formatSecToMinSec(sec) {
+      const safe = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(safe / 60);
+      const s = safe % 60;
+      return `${String(m).padStart(2, "0")}분 ${String(s).padStart(2, "0")}초`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // 순서를 유지하면서, 같은 곡이 나오면 새 링크로 넘겨 각 링크 안에는 중복곡이 없게 나눔
+    function splitIdsNoDuplicate(ids) {
+      const chunks = [];
+      let cur = [];
+      let seen = new Set();
+      ids.forEach(id => {
+        if (seen.has(id)) {
+          chunks.push(cur);
+          cur = [];
+          seen = new Set();
+        }
+        cur.push(id);
+        seen.add(id);
+      });
+      if (cur.length) chunks.push(cur);
+      return chunks;
+    }
+
+    function buildPlatformLinks(platform, ids) {
+      if (!ids || ids.length === 0) return [];
+      const joinedComma = ids.join(",");
+      const joinedSemi = ids.join(";");
+      const joinedPipe = ids.join("|");
+
+      if (platform === "melon") {
+        return [
+          {
+            key: "melon_ios",
+            shortLabel: "아이폰",
+            label: "아이폰 원클릭 (meloniphone://, 중복 허용)",
+            url: `meloniphone://play/?ctype=1&menuid=0&cid=${joinedComma}`
+          },
+          {
+            key: "melon_and",
+            shortLabel: "안드로이드",
+            label: "안드로이드 원클릭 (melonapp://)",
+            url: `melonapp://play?ctype=1&menuid=1000002721&cid=${joinedComma}`
+          },
+          {
+            key: "melon_pc",
+            shortLabel: "PC",
+            label: "PC 원클릭 (melonapp:// cList)",
+            url: `melonapp://play?cType=1&menuId=1000002721&cList=${joinedComma}`
+          }
+        ];
+      }
+
+      if (platform === "genie") {
+        return [
+          {
+            key: "genie_and",
+            shortLabel: "안드로이드",
+            label: "지니 안드로이드 원클릭 (세미콜론 ; 구분)",
+            url: `cromegenie://play?songId=${joinedSemi}`
+          },
+          {
+            key: "genie_ios",
+            shortLabel: "아이폰",
+            label: "지니 아이폰 원클릭 (세미콜론 ; 구분)",
+            url: `ktolleh00167://play?songId=${joinedSemi}`
+          },
+          {
+            key: "genie_pc",
+            shortLabel: "PC",
+            label: "지니 PC 플레이어 공유 링크",
+            url: `https://www.genie.co.kr/player/shareProcessV2?xgnm=${joinedSemi}`
+          }
+        ];
+      }
+
+      if (platform === "bugs") {
+        return [
+          {
+            key: "bugs_mob",
+            shortLabel: "모바일",
+            label: "벅스 모바일 원클릭 (track_ids | 구분)",
+            url: `bugs3://app/tracks/lists?track_ids=${encodeURIComponent(joinedPipe)}&play=true`
+          },
+          {
+            key: "bugs_pc",
+            shortLabel: "PC",
+            label: "벅스 PC 플레이어 링크 (trackId , 구분)",
+            url: `https://music.bugs.co.kr/newPlayer?trackId=${joinedComma}`
+          }
+        ];
+      }
+
+      return [];
+    }
+
+    async function loadSongsFromSheet() {
+      const countEl = document.getElementById("dbCountLabel");
+      countEl.textContent = "DB 불러오는 중...";
+      try {
+        const sep = SHEET_API_URL.indexOf("?") === -1 ? "?" : "&";
+        const res = await fetch(`${SHEET_API_URL}${sep}t=${Date.now()}`, {
+          method: "GET",
+          mode: "cors",
+          redirect: "follow"
+        });
+        const text = await res.text();
+        const data = JSON.parse(text);
+
+        if (data && data.ok && Array.isArray(data.songs)) {
+          allSongs = data.songs.map(s => ({
+            album: s.album || "",
+            title: s.title || "",
+            durationStr: s.durationStr || "00:00",
+            durationSec: Number(s.durationSec) || 0,
+            sid: s.sid || s.melon || "",
+            melon: s.melon || s.sid || "",
+            genie: s.genie || "",
+            bugs: s.bugs || "",
+            artist: s.artist || "WOODZ",
+            isTitle: Boolean(s.isTitle)
+          }));
+          countEl.textContent = `총 ${allSongs.length}곡 준비됨`;
+          autoTitleSel = new Set();
+          autoReqSel = [];
+          refreshAutoUI();
+          renderSearchResults();
+          showToast(`DB ${allSongs.length}곡을 불러왔습니다.`);
+        } else {
+          countEl.textContent = "응답 형식 오류";
+          document.getElementById("searchResults").innerHTML =
+            `<div class="empty-box">시트 응답에 songs 배열이 없습니다. Apps Script 배포를 확인해 주세요.</div>`;
+        }
+      } catch (err) {
+        countEl.textContent = "연동 오류";
+        document.getElementById("searchResults").innerHTML =
+          `<div class="empty-box">시트 데이터를 불러오지 못했습니다. [↻ 시트 데이터 새로고침]을 눌러보거나 웹 앱 배포 권한(액세스: 모든 사용자)을 확인해 주세요.</div>`;
+      }
+    }
+
+    function toggleTitleOnly() {
+      titleOnlyFilter = !titleOnlyFilter;
+      const btn = document.getElementById("titleOnlyBtn");
+      btn.classList.toggle("active", titleOnlyFilter);
+      renderSearchResults();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("songSearchInput");
+      input.value = "";
+      input.focus();
+      renderSearchResults();
+    }
+
+    function renderSearchResults() {
+      const rawQuery = (document.getElementById("songSearchInput").value || "").trim();
+      const qCompact = compactKey(rawQuery);
+      const resultsEl = document.getElementById("searchResults");
+      const guideEl = document.getElementById("searchGuideText");
+
+      if (!qCompact && !titleOnlyFilter) {
+        guideEl.textContent = allSongs.length > 0
+          ? `DB ${allSongs.length}곡 대기 중 · 띄어쓰기/한글 발음 검색 가능`
+          : "검색어를 입력하거나 '타이틀만 보기'를 눌러 주세요.";
+        resultsEl.innerHTML = `<div class="empty-box">검색창에 곡명이나 '멀티플라이' 같은 한글 발음을 입력해 보세요.</div>`;
+        return;
+      }
+
+      if (allSongs.length === 0) {
+        guideEl.textContent = "아직 곡 데이터를 불러오는 중이거나 비어 있습니다.";
+        resultsEl.innerHTML = `<div class="empty-box">시트 데이터를 불러오지 못했습니다. 상단 '↻ 시트 데이터 새로고침'을 눌러보세요.</div>`;
+        return;
+      }
+
+      const matched = allSongs.filter(s => {
+        if (titleOnlyFilter && !s.isTitle) return false;
+        return songMatchesQuery(s, rawQuery);
+      });
+
+      guideEl.textContent = `검색 결과 ${matched.length}곡`;
+
+      if (matched.length === 0) {
+        resultsEl.innerHTML = `<div class="empty-box">"${escapeHtml(rawQuery)}"에 일치하는 곡이 없습니다.</div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = matched.map(song => {
+        const origIdx = allSongs.indexOf(song);
+        const badgeHtml = song.isTitle ? `<span class="title-badge">타이틀</span>` : "";
+        return `
+          <div class="result-item">
+            <div class="song-main">
+              <div class="song-title-line">
+                <span class="song-title">${escapeHtml(song.title)}</span>
+                ${badgeHtml}
+              </div>
+              <div class="song-meta">${escapeHtml(song.album || "앨범 미상")} · ${escapeHtml(song.durationStr || "00:00")}</div>
+              <div class="id-dots">
+                <span class="id-tag ${song.melon ? "has-id" : ""}">멜론 ${song.melon ? "O" : "-"}</span>
+                <span class="id-tag ${song.genie ? "has-id" : ""}">지니 ${song.genie ? "O" : "-"}</span>
+                <span class="id-tag ${song.bugs ? "has-id" : ""}">벅스 ${song.bugs ? "O" : "-"}</span>
+              </div>
+            </div>
+            <div class="result-actions">
+              <button type="button" class="btn-add" onclick="addSongToPlaylist(${origIdx})">+ 담기</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addSongToPlaylist(songIndex) {
+      const song = allSongs[songIndex];
+      if (!song) return;
+      playlist.push({ ...song });
+      renderPlaylist();
+      updatePlaylistSummary();
+      updateOutput();
+      showToast(`"${song.title}" 담김 (${playlist.length}곡)`);
+    }
+
+    function moveInPlaylist(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= playlist.length) return;
+      const temp = playlist[index];
+      playlist[index] = playlist[target];
+      playlist[target] = temp;
+      renderPlaylist();
+      updateOutput();
+    }
+
+    function removeFromPlaylist(index) {
+      playlist.splice(index, 1);
+      renderPlaylist();
+      updatePlaylistSummary();
+      updateOutput();
+    }
+
+    function clearPlaylist() {
+      playlist = [];
+      renderPlaylist();
+      updatePlaylistSummary();
+      updateOutput();
+    }
+
+    function renderPlaylist() {
+      const el = document.getElementById("playlistItems");
+      document.getElementById("plCountLabel").textContent = `${playlist.length}곡 담김`;
+
+      if (playlist.length === 0) {
+        el.innerHTML = `<div class="empty-box">위에서 곡을 자동 구성하거나, 곡을 검색해 '+ 담기'를 눌러 플레이리스트를 구성해 보세요.</div>`;
+        return;
+      }
+
+      const kindLabel = { target: "타겟", required: "필수", filler: "추천" };
+
+      el.innerHTML = playlist.map((item, idx) => {
+        const titleBadge = item.isTitle ? `<span class="title-badge">타이틀</span>` : "";
+        const kindBadge = item.kind ? `<span class="kind-badge k-${item.kind}">${kindLabel[item.kind]}</span>` : "";
+        const missing = [];
+        if (!item.melon) missing.push("멜론");
+        if (!item.genie) missing.push("지니");
+        if (!item.bugs) missing.push("벅스");
+        const warn = missing.length ? `<span class="pl-warn">${missing.join("·")} ID 없음</span>` : "";
+        const lockBtn = item.kind === "filler"
+          ? `<button type="button" class="lock-btn ${item.locked ? "on" : ""}" onclick="toggleLock(${idx})" title="확정하면 다시 추천해도 유지돼요">${item.locked ? "확정됨 ✓" : "확정"}</button>`
+          : "";
+        return `
+          <div class="pl-item ${item.locked ? "locked" : ""}">
+            <div class="pl-num">${idx + 1}</div>
+            <div class="song-main">
+              <div class="song-title-line">
+                <span class="song-title">${escapeHtml(item.title)}</span>
+                ${titleBadge}${kindBadge}
+                <span class="pl-dur">${escapeHtml(item.durationStr || "00:00")}</span>
+                ${warn}
+              </div>
+            </div>
+            <div class="pl-btns">
+              ${lockBtn}
+              <button type="button" class="btn-mini" onclick="moveInPlaylist(${idx}, -1)" title="위로">▲</button>
+              <button type="button" class="btn-mini" onclick="moveInPlaylist(${idx}, 1)" title="아래로">▼</button>
+              <button type="button" class="btn-mini" onclick="removeFromPlaylist(${idx})" title="삭제">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updatePlaylistSummary() {
+      const targetMin = getTargetMin();
+      const targetSec = targetMin * 60;
+      const totalSec = playlist.reduce((acc, s) => acc + (Number(s.durationSec) || 0), 0);
+      const diffSec = targetSec - totalSec;
+
+      document.getElementById("totalDurationText").textContent =
+        `${formatSecToMinSec(totalSec)} / ${formatSecToMinSec(targetSec)}`;
+
+      const banner = document.getElementById("durationBanner");
+      const guideEl = document.getElementById("durationGuideText");
+      const remEl = document.getElementById("remainingTimeText");
+
+      if (diffSec > 0) {
+        remEl.textContent = `남은 시간: ${formatSecToMinSec(diffSec)}`;
+      } else {
+        remEl.textContent = `초과 시간: +${formatSecToMinSec(Math.abs(diffSec))}`;
+      }
+
+      if (totalSec >= targetSec && totalSec <= targetSec + 300) {
+        banner.classList.add("ready");
+        guideEl.textContent = "목표 시간 이상으로 잘 맞춰졌습니다!";
+      } else {
+        banner.classList.remove("ready");
+        guideEl.textContent = totalSec < targetSec
+          ? "목표 시간에 모자랍니다. 곡을 더 담아주세요."
+          : "목표보다 5분 넘게 깁니다. 곡 수를 조절해 보세요.";
+      }
+    }
+
+    function selectPlatform(platform) {
+      currentPlatform = platform;
+      document.querySelectorAll(".platform-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.platform === platform);
+      });
+      updateOutput();
+    }
+
+    function getCurrentPlatformIds() {
+      const getter = PLATFORM_META[currentPlatform].getter;
+      return playlist.map(s => String(getter(s) || "").trim()).filter(Boolean);
+    }
+
+    function getMissingSongsForCurrentPlatform() {
+      const getter = PLATFORM_META[currentPlatform].getter;
+      return playlist.filter(s => !String(getter(s) || "").trim());
+    }
+
+    function updateOutput() {
+      const meta = PLATFORM_META[currentPlatform];
+      const title = (document.getElementById("listTitleInput").value || defaultTitle()).trim();
+      const totalSec = playlist.reduce((acc, s) => acc + (Number(s.durationSec) || 0), 0);
+
+      updateFanLink();
+
+      const ids = getCurrentPlatformIds();
+      const missingSongs = getMissingSongsForCurrentPlatform();
+      const alertEl = document.getElementById("missingIdAlert");
+      const linksBox = document.getElementById("platformLinksBox");
+      document.getElementById("copyIdsOnlyBtn").textContent = `${meta.idLabel} 순서만 복사`;
+
+      if (playlist.length > 0 && missingSongs.length > 0) {
+        const names = missingSongs.map(s => s.title).join(", ");
+        alertEl.style.display = "block";
+        alertEl.textContent = `${meta.label} ID 미등록 곡 ${missingSongs.length}곡은 링크에서 제외됩니다: ${names}`;
+      } else {
+        alertEl.style.display = "none";
+        alertEl.textContent = "";
+      }
+
+      const chunks = splitIdsNoDuplicate(ids);
+      const perChunk = chunks.map(c => buildPlatformLinks(currentPlatform, c));
+      const links = [];
+      linksBox.dataset.p = currentPlatform;
+      const typeCount = perChunk.length ? perChunk[0].length : 0;
+      for (let t = 0; t < typeCount; t++) {
+        perChunk.forEach((arr, ci) => {
+          const lk = arr[t];
+          const base = { ...lk, group: lk.shortLabel, count: chunks[ci].length, idx: ci, total: chunks.length };
+          links.push(chunks.length > 1
+            ? { ...base, label: `${lk.label} - ${ci + 1}/${chunks.length}`, shortLabel: `${lk.shortLabel} ${ci + 1}` }
+            : base);
+        });
+      }
+      currentLinks = links;
+
+      if (links.length === 0) {
+        linksBox.innerHTML = `<div class="empty-box" style="padding:14px;">${meta.label} ID가 등록된 곡을 담으면 원클릭 URL이 생성됩니다.</div>`;
+      } else {
+        const grouped = [];
+        links.forEach((lk, i) => {
+          let g = grouped.find(item => item.group === lk.group);
+          if (!g) {
+            g = { group: lk.group, items: [] };
+            grouped.push(g);
+          }
+          g.items.push({ lk, i });
+        });
+
+        linksBox.innerHTML = grouped.map((g, gi) => {
+          const groupTitle = `<div class="link-group-title ${gi === 0 ? "first" : ""}">${escapeHtml(g.group)}</div>`;
+          const rowButtons = g.items.map(({ lk, i }) => {
+            const external = /^https?:/i.test(lk.url);
+            const btnTitle = lk.total > 1 ? `${meta.label} ${lk.idx + 1}` : `${meta.label} 담기`;
+            return `
+              <div class="link-chip-pair">
+                <a class="link-go-compact" href="${escapeHtml(lk.url)}" title="${escapeHtml(lk.label)}" ${external ? 'target="_blank" rel="noopener"' : ""}>
+                  <span>${escapeHtml(btnTitle)}</span>
+                  <span class="link-go-sub-compact">(${lk.count}곡)</span>
+                </a>
+                <button type="button" class="btn-mini" onclick="copyRawStringByIndex(${i}, '링크를 복사했습니다.')" title="${escapeHtml(btnTitle)} 링크 복사">복사</button>
+              </div>
+            `;
+          }).join("");
+
+          return `${groupTitle}<div class="link-row-inline">${rowButtons}</div>`;
+        }).join("");
+      }
+
+      if (playlist.length === 0) {
+        document.getElementById("outputTextarea").value = "";
+        autosizeOutput();
+        return;
+      }
+
+      const trackLines = playlist.map((s, idx) => {
+        const durationText = (s.durationStr || "00:00").trim();
+        return `${idx + 1}. ${s.title}. ${durationText}`;
+      });
+
+      const groups = [];
+      links.forEach(lk => {
+        let g = groups.find(x => x.name === lk.group);
+        if (!g) {
+          g = { name: lk.group, urls: [] };
+          groups.push(g);
+        }
+        g.urls.push(lk.url);
+      });
+      const linkLines = [];
+      groups.forEach((g, gi) => {
+        if (gi > 0) linkLines.push("");
+        linkLines.push(`[${g.name}]`);
+        g.urls.forEach((u, i) => linkLines.push(g.urls.length > 1 ? `${i + 1}) ${u}` : u));
+      });
+
+      const lines = [
+        `[${meta.label}] ${title} (${formatSecToMinSec(totalSec)} · ${playlist.length}곡)`,
+        "재생목록 중복곡 허용 ON ‼️",
+        "",
+        `[${meta.label} 원클릭 링크]`,
+        ...(chunks.length > 1 ? [`※ 같은 기기의 링크 ${chunks.length}개를 1번부터 순서대로 모두 클릭해주세요.`, ""] : []),
+        ...linkLines,
+        "",
+        "[곡 순서]",
+        ...trackLines
+      ];
+
+      document.getElementById("outputTextarea").value = lines.join("\n");
+      autosizeOutput();
+    }
+
+    function autosizeOutput() {
+      const el = document.getElementById("outputTextarea");
+      el.style.height = "auto";
+      el.style.height = el.scrollHeight + 2 + "px";
+    }
+
+    window.addEventListener("resize", autosizeOutput);
+
+    function copyRawStringByIndex(idx, msg) {
+      const lk = currentLinks[idx];
+      if (!lk || !lk.url) {
+        showToast("복사할 링크가 없습니다.");
+        return;
+      }
+      copyRawString(lk.url, msg);
+    }
+
+    function copyText(elementId, successMsg) {
+      const el = document.getElementById(elementId);
+      if (!el || !el.value.trim()) {
+        showToast("복사할 내용이 없습니다.");
+        return;
+      }
+      copyRawString(el.value, successMsg);
+    }
+
+    function copyCurrentPlatformIds() {
+      const meta = PLATFORM_META[currentPlatform];
+      const ids = getCurrentPlatformIds();
+      if (ids.length === 0) {
+        showToast(`복사할 ${meta.idLabel}가 없습니다.`);
+        return;
+      }
+      copyRawString(ids.join(","), `${meta.idLabel} 순서가 복사되었습니다.`);
+    }
+
+    function copyRawString(text, successMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackRawCopy(text, successMsg));
+      } else {
+        fallbackRawCopy(text, successMsg);
+      }
+    }
+
+    function fallbackRawCopy(text, successMsg) {
+      const helper = document.createElement("textarea");
+      helper.value = text;
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        showToast("복사에 실패했습니다. 직접 선택해 복사해 주세요.");
+      }
+      document.body.removeChild(helper);
+    }
+
+    // ===== 팬용 화면 (주소의 #d= 데이터를 읽어 버튼으로 보여줌) =====
+    const FAN_PLATFORMS = [
+      { key: "melon", label: "멜론", idsKey: "m" },
+      { key: "genie", label: "지니", idsKey: "g" },
+      { key: "bugs", label: "벅스", idsKey: "b" }
+    ];
+    const FAN_DEVICE_ORDER = ["아이폰", "안드로이드", "모바일", "PC"];
+    let fan = null;
+
+    function encodePayload(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodePayload(str) {
+      let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      b64 += "=".repeat((4 - (b64.length % 4)) % 4);
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function buildFanPayload() {
+      const title = (document.getElementById("listTitleInput").value || defaultTitle()).trim();
+      const idsOf = key => playlist.map(s => String(PLATFORM_META[key].getter(s) || "").trim()).filter(Boolean);
+      return {
+        v: 1,
+        t: title,
+        m: idsOf("melon"),
+        g: idsOf("genie"),
+        b: idsOf("bugs"),
+        s: playlist.map(s => [s.title, (s.durationStr || "00:00").trim()]),
+        d: playlist.reduce((a, s) => a + (Number(s.durationSec) || 0), 0)
+      };
+    }
+
+    function downloadFixedFile() {
+      if (playlist.length === 0) {
+        showToast("먼저 곡을 담아 주세요.");
+        return;
+      }
+      const enc = encodePayload(buildFanPayload());
+      const html = ORIGINAL_HTML.replace(/const FIXED_PAYLOAD = "[^"]*";/, () => `const FIXED_PAYLOAD = "${enc}";`);
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "woodz-streaming-fan.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      showToast("배포용 파일을 받았어요.");
+    }
+
+    function updateFanLink() {
+      const input = document.getElementById("fanUrlInput");
+      const open = document.getElementById("fanOpenLink");
+      const note = document.getElementById("fanUrlNote");
+      if (!input || !open || !note) return;
+
+      if (playlist.length === 0) {
+        input.value = "";
+        open.removeAttribute("href");
+        open.classList.add("disabled");
+        note.textContent = "곡을 담으면 팬용 주소가 만들어져요.";
+        return;
+      }
+
+      const payload = buildFanPayload();
+      const url = `${location.href.split("#")[0]}#d=${encodePayload(payload)}`;
+      input.value = url;
+      open.href = url;
+      open.classList.remove("disabled");
+
+      const notes = [`${playlist.length}곡 · 주소 길이 ${url.length}자.`];
+      if (/^(file|blob|about|data):/i.test(location.href)) {
+        notes.push("지금은 웹에 올린 주소가 아니에요. 이 페이지를 웹에 올린 뒤 그 주소에서 만들어야 팬들이 열 수 있어요.");
+      }
+      note.textContent = notes.join(" ");
+    }
+
+    function fanInApp() {
+      return /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|DaumApps|Line\/|Twitter|TikTok|musical_ly|; wv\)/i.test(navigator.userAgent || "");
+    }
+
+    function fanDetectDevice(platformKey) {
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+      if (platformKey === "bugs") return (isIOS || isAndroid) ? "모바일" : "PC";
+      if (isIOS) return "아이폰";
+      if (isAndroid) return "안드로이드";
+      return "PC";
+    }
+
+    function fanIds(platformKey) {
+      const p = FAN_PLATFORMS.find(x => x.key === platformKey);
+      const arr = fan.payload[p.idsKey];
+      return Array.isArray(arr) ? arr.map(x => String(x).trim()).filter(Boolean) : [];
+    }
+
+    function fanBuildDevices(platformKey) {
+      const chunks = splitIdsNoDuplicate(fanIds(platformKey));
+      const byDevice = {};
+      chunks.forEach((c, ci) => {
+        buildPlatformLinks(platformKey, c).forEach(lk => {
+          (byDevice[lk.shortLabel] = byDevice[lk.shortLabel] || []).push({ url: lk.url, count: c.length, index: ci });
+        });
+      });
+      return byDevice;
+    }
+
+    function fanStoreKey() {
+      let h = 0;
+      const s = (fan && fan.src) || location.hash;
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+      return "fanDone:" + h;
+    }
+
+    function fanLoadDone() {
+      try {
+        return new Set(JSON.parse(sessionStorage.getItem(fanStoreKey()) || "[]"));
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function fanSaveDone() {
+      try {
+        sessionStorage.setItem(fanStoreKey(), JSON.stringify(Array.from(fan.done)));
+      } catch (e) {}
+    }
+
+    function fanCurrent() {
+      const avail = FAN_PLATFORMS.filter(x => fanIds(x.key).length > 0);
+      if (!avail.length) return null;
+      const cur = avail.find(x => x.key === fan.platform) || avail[0];
+      fan.platform = cur.key;
+      const byDevice = fanBuildDevices(cur.key);
+      const devices = FAN_DEVICE_ORDER.filter(d => byDevice[d]);
+      let device = fan.device[cur.key];
+      if (!byDevice[device]) device = devices[0];
+      fan.device[cur.key] = device;
+      return { avail, cur, devices, device, steps: byDevice[device] || [] };
+    }
+
+    function initFanMode() {
+      const m = (location.hash || "").match(/[#&]d=([A-Za-z0-9_-]+)/);
+      const forceAdmin = /[#&]admin\b/.test(location.hash || "");
+      const src = m ? m[1] : (!forceAdmin && FIXED_PAYLOAD ? FIXED_PAYLOAD : "");
+      if (!src) return false;
+      let payload;
+      try {
+        payload = decodePayload(src);
+      } catch (e) {
+        return false;
+      }
+      if (!payload || payload.v !== 1) return false;
+
+      fan = { payload, src, platform: null, device: {}, done: new Set() };
+      fan.done = fanLoadDone();
+      FAN_PLATFORMS.forEach(p => { fan.device[p.key] = fanDetectDevice(p.key); });
+      const first = FAN_PLATFORMS.find(p => fanIds(p.key).length > 0);
+      fan.platform = first ? first.key : null;
+
+      document.getElementById("adminApp").hidden = true;
+      document.getElementById("fanApp").hidden = false;
+      document.title = payload.t || document.title;
+      renderFan();
+      return true;
+    }
+
+    function renderFan() {
+      const el = document.getElementById("fanApp");
+      const p = fan.payload;
+      const songs = Array.isArray(p.s) ? p.s : [];
+      const head = `
+        <div class="fan-head">
+          <div class="fan-eyebrow">원클릭 스밍리스트</div>
+          <h1>${escapeHtml(p.t || "스밍리스트")}</h1>
+          <div class="fan-meta">${songs.length}곡${p.d ? ` · 총 ${formatSecToMinSec(p.d)}` : ""}</div>
+        </div>`;
+
+      const state = fanCurrent();
+      if (!state) {
+        el.innerHTML = `<div class="fan-wrap">${head}<div class="fan-card">링크를 만들 수 있는 곡 정보가 없어요. 주소를 다시 확인해 주세요.</div></div>`;
+        return;
+      }
+
+      const { avail, cur, devices, device, steps } = state;
+      const keyOf = i => `${cur.key}|${device}|${i}`;
+      const nextIdx = steps.findIndex((s, i) => !fan.done.has(keyOf(i)));
+      const doneCount = steps.filter((s, i) => fan.done.has(keyOf(i))).length;
+
+      const banner = fanInApp()
+        ? `<div class="fan-banner">지금 앱 안의 브라우저로 열려 있어요. 버튼을 눌러도 음원 앱이 열리지 않으면, 오른쪽 위 메뉴(⋯ 또는 ⋮)에서 '다른 브라우저로 열기'를 눌러 크롬·사파리로 열어 주세요.</div>`
+        : "";
+
+      const tabs = `<div class="fan-tabs" style="grid-template-columns:repeat(${avail.length}, 1fr);">${
+        avail.map(x => `<button type="button" class="fan-tab ${x.key === cur.key ? "active" : ""}" data-p="${x.key}" onclick="fanSelectPlatform('${x.key}')">${x.label}</button>`).join("")
+      }</div>`;
+
+      const pills = devices.length > 1
+        ? `<div class="fan-pills">${devices.map(d => `<button type="button" class="fan-pill ${d === device ? "active" : ""}" onclick="fanSelectDevice('${d}')">${d}</button>`).join("")}</div>`
+        : "";
+
+      const stepsHtml = steps.map((s, i) => {
+        const isDone = fan.done.has(keyOf(i));
+        const cls = isDone ? "done" : (i === nextIdx ? "next" : "");
+        const external = /^https?:/i.test(s.url);
+        const title = steps.length > 1 ? `${cur.label} ${i + 1}` : `${cur.label} 담기`;
+        const stateText = isDone ? "완료 ✓" : (i === nextIdx ? "지금 누르기" : "");
+        return `<a class="fan-step ${cls}" href="${escapeHtml(s.url)}" data-key="${escapeHtml(keyOf(i))}" ${external ? 'target="_blank" rel="noopener"' : ""} onclick="fanMarkDone(this)">
+            <span class="fan-step-no">${i + 1}</span>
+            <span class="fan-step-main">
+              <span class="fan-step-title">${title}</span>
+              <span class="fan-step-sub">${s.count}곡 담기</span>
+            </span>
+            <span class="fan-step-state">${stateText}</span>
+          </a>`;
+      }).join("");
+
+      const allDone = steps.length > 0 && nextIdx === -1;
+      const guideTitle = steps.length > 1 ? "1번부터 순서대로 누르세요" : "아래 버튼을 누르세요";
+
+      const copyButtons = steps.map((s, i) => `<button type="button" class="btn-mini" onclick="fanCopyStep(${i})">${steps.length > 1 ? `${i + 1}번 링크 복사` : "링크 복사"}</button>`).join("");
+      const songItems = songs.map(x => `<li>${escapeHtml(x[0])}<small>${escapeHtml(x[1] || "")}</small></li>`).join("");
+
+      el.innerHTML = `
+        <div class="fan-wrap" data-platform="${cur.key}">
+          ${head}
+          ${banner}
+          <section class="fan-card fan-check">
+            <div class="fan-card-title">시작 전 확인</div>
+            <ol>
+              <li>각 음원 앱에서 <b>재생목록 중복곡 허용 ON</b></li>
+              <li>기존 재생목록을 <b>전체 삭제</b></li>
+              <li>아래 버튼을 <b>1번부터 순서대로</b> 한 번씩만 눌러요</li>
+            </ol>
+          </section>
+
+          ${tabs}
+          ${pills}
+
+          <section class="fan-card">
+            <div class="fan-card-title">
+              <span>${guideTitle}</span>
+              <span class="fan-progress">${doneCount}/${steps.length}</span>
+            </div>
+            <div class="fan-steps">${stepsHtml}</div>
+            ${allDone ? `<div class="fan-alldone">모두 눌렀어요! 앱의 재생목록에 곡이 담겼는지 확인하고 재생해 주세요.</div>` : ""}
+            ${doneCount > 0 ? `<button type="button" class="fan-reset" onclick="fanReset()">처음부터 다시</button>` : ""}
+          </section>
+
+          <details class="fan-details">
+            <summary>버튼을 눌러도 열리지 않아요</summary>
+            <div class="fan-details-body">
+              <ul>
+                <li>${cur.label} 앱이 설치되어 있고 로그인되어 있는지 확인해 주세요.</li>
+                <li>카카오톡·인스타그램 같은 앱 안 브라우저가 아니라 크롬·사파리로 열어 주세요.</li>
+                <li>그래도 안 되면 아래 링크를 복사해서 브라우저 주소창에 붙여넣어 보세요.</li>
+              </ul>
+              <div class="fan-copy-row">${copyButtons}</div>
+            </div>
+          </details>
+
+          <details class="fan-details">
+            <summary>곡 순서 보기 (${songs.length}곡)</summary>
+            <div class="fan-details-body"><ol class="fan-songs">${songItems}</ol></div>
+          </details>
+        </div>`;
+    }
+
+    function fanSelectPlatform(key) {
+      fan.platform = key;
+      renderFan();
+    }
+
+    function fanSelectDevice(device) {
+      fan.device[fan.platform] = device;
+      renderFan();
+    }
+
+    // 링크 이동이 막히지 않도록, 눌린 버튼은 다시 그리지 않고 표시만 바꾼 뒤 잠시 후 화면을 갱신
+    function fanMarkDone(a) {
+      const key = a.getAttribute("data-key");
+      if (key) {
+        fan.done.add(key);
+        fanSaveDone();
+      }
+      a.classList.remove("next");
+      a.classList.add("done");
+      setTimeout(renderFan, 700);
+    }
+
+    function fanReset() {
+      const state = fanCurrent();
+      if (!state) return;
+      const prefix = `${state.cur.key}|${state.device}|`;
+      Array.from(fan.done).forEach(k => {
+        if (k.startsWith(prefix)) fan.done.delete(k);
+      });
+      fanSaveDone();
+      renderFan();
+    }
+
+    function fanCopyStep(i) {
+      const state = fanCurrent();
+      if (!state || !state.steps[i]) return;
+      copyRawString(state.steps[i].url, "링크를 복사했어요. 브라우저 주소창에 붙여넣어 주세요.");
+    }
+
+    // ===== AUTO PURE START =====
+    function autoSec(s) {
+      return Number(s.durationSec) || 0;
+    }
+
+    function autoShuffle(a) {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // 목표 시간(need)을 넘기되 초과분이 가장 적은 조합을 무작위로 여러 번 시도해 고름
+    function autoPickFillers(pool, need) {
+      const total = pool.reduce((a, s) => a + autoSec(s), 0);
+      if (total <= need) return pool.slice();
+      let best = null;
+      let bestOver = Infinity;
+      for (let t = 0; t < 400; t++) {
+        const arr = autoShuffle(pool.slice());
+        const pick = [];
+        let sum = 0;
+        for (const s of arr) {
+          if (sum >= need) break;
+          pick.push(s);
+          sum += autoSec(s);
+        }
+        let changed = true;
+        while (changed) {
+          changed = false;
+          let bi = -1;
+          let bd = -1;
+          pick.forEach((s, i) => {
+            if (sum - autoSec(s) >= need && autoSec(s) > bd) {
+              bd = autoSec(s);
+              bi = i;
+            }
+          });
+          if (bi >= 0) {
+            sum -= autoSec(pick[bi]);
+            pick.splice(bi, 1);
+            changed = true;
+          }
+        }
+        const over = sum - need;
+        if (over < bestOver || (over === bestOver && Math.random() < 0.5)) {
+          bestOver = over;
+          best = pick;
+        }
+        if (bestOver <= 2) break;
+      }
+      return best || [];
+    }
+
+    // 타겟곡을 라운드 안에 고르게 끼워 넣음 (첫 곡은 항상 타겟곡)
+    function autoInterleave(T, E) {
+      const total = T.length + E.length;
+      const out = [];
+      let ti = 0;
+      let ei = 0;
+      for (let pos = 0; pos < total; pos++) {
+        const nextT = ti < T.length ? Math.round(ti * total / T.length) : Infinity;
+        if (ti < T.length && (pos >= nextT || ei >= E.length)) {
+          out.push(T[ti++]);
+        } else {
+          out.push(E[ei++]);
+        }
+      }
+      return out;
+    }
+
+    function autoBuildRounds(opts) {
+      const db = opts.allSongs;
+      const targets = opts.targets;
+      const required = opts.required;
+      const N = opts.repeat;
+      const targetSec = opts.targetSec;
+      const position = opts.position;
+      const warnings = [];
+
+      const usedKeys = new Set([...targets, ...required].map(s => compactKey(s.title)));
+      const targetSum = targets.reduce((a, s) => a + autoSec(s), 0);
+      const base = targetSum * N + required.reduce((a, s) => a + autoSec(s), 0);
+      const remaining = targetSec - base;
+
+      let fillers = [];
+      if (remaining > 0) {
+        const dedupe = list => {
+          const seen = new Set(usedKeys);
+          return list.filter(s => {
+            const k = compactKey(s.title);
+            if (seen.has(k)) return false;
+            seen.add(k);
+            return autoSec(s) > 0;
+          });
+        };
+        let pool = dedupe(db.filter(s => s.melon && s.genie && s.bugs));
+        if (pool.reduce((a, s) => a + autoSec(s), 0) < remaining) {
+          pool = dedupe(db);
+        }
+        fillers = autoPickFillers(pool, remaining);
+        if (fillers.reduce((a, s) => a + autoSec(s), 0) < remaining) {
+          warnings.push("시트에 있는 곡만으로는 목표 시간을 다 채우지 못했어요.");
+        }
+      } else if (remaining < 0) {
+        warnings.push("타겟곡 반복과 필수곡만으로 이미 목표 시간을 넘어요. 반복 횟수나 필수곡을 줄여 보세요.");
+      }
+
+      const rounds = Array.from({ length: N }, () => []);
+      const roundSum = new Array(N).fill(targetSum);
+
+      autoShuffle(required.slice()).forEach((s, k) => {
+        const r = k % N;
+        rounds[r].push(s);
+        roundSum[r] += autoSec(s);
+      });
+
+      fillers.slice().sort((a, b) => autoSec(b) - autoSec(a)).forEach(s => {
+        let r = 0;
+        for (let i = 1; i < N; i++) {
+          if (roundSum[i] < roundSum[r]) r = i;
+        }
+        rounds[r].push(s);
+        roundSum[r] += autoSec(s);
+      });
+
+      const ordered = rounds.map(extras => {
+        const E = autoShuffle(extras.slice());
+        return position === "spread" ? autoInterleave(targets, E) : [...targets, ...E];
+      });
+
+      return { rounds: ordered, warnings, fillers };
+    }
+
+    // 확정하지 않은 추천곡만 빼고, 남은 시간을 새 추천곡으로 다시 채움 (기존 순서/라운드 위치 유지)
+    function autoReroll(opts) {
+      const db = opts.allSongs;
+      const playlist = opts.playlist;
+      const targetSec = opts.targetSec;
+      const warnings = [];
+
+      const isUnlockedFiller = it => it.kind === "filler" && !it.locked;
+      const removed = playlist.filter(isUnlockedFiller);
+      const seq = playlist.filter(it => !isUnlockedFiller(it));
+      const keptSum = seq.reduce((a, s) => a + autoSec(s), 0);
+      const remaining = targetSec - keptSum;
+
+      const usedKeys = new Set(seq.map(s => compactKey(s.title)));
+      const removedKeys = new Set(removed.map(s => compactKey(s.title)));
+      const sumOf = list => list.reduce((a, s) => a + autoSec(s), 0);
+
+      let added = [];
+      if (remaining > 0) {
+        const dedupe = (list, blockRemoved) => {
+          const seen = new Set(usedKeys);
+          if (blockRemoved) removedKeys.forEach(k => seen.add(k));
+          return list.filter(s => {
+            const k = compactKey(s.title);
+            if (seen.has(k)) return false;
+            seen.add(k);
+            return autoSec(s) > 0;
+          });
+        };
+        const full = db.filter(s => s.melon && s.genie && s.bugs);
+        const attempts = [
+          () => dedupe(full, true),
+          () => dedupe(db, true),
+          () => dedupe(full, false),
+          () => dedupe(db, false)
+        ];
+        let pool = [];
+        for (const make of attempts) {
+          pool = make();
+          if (sumOf(pool) >= remaining) break;
+        }
+        added = autoPickFillers(pool, remaining);
+        if (sumOf(added) < remaining) {
+          warnings.push("시트에 있는 곡만으로는 목표 시간을 다 채우지 못했어요.");
+        }
+      } else if (remaining < 0) {
+        warnings.push("확정한 곡만으로 이미 목표 시간을 넘어요.");
+      }
+
+      const roundIds = Array.from(new Set(seq.filter(it => it.round !== undefined).map(it => it.round)));
+      const roundSum = {};
+      roundIds.forEach(r => { roundSum[r] = 0; });
+      seq.forEach(it => {
+        if (it.round !== undefined) roundSum[it.round] += autoSec(it);
+      });
+
+      const insertIdx = r => {
+        const idxs = [];
+        seq.forEach((it, i) => {
+          if (it.round === r) idxs.push(i);
+        });
+        if (!idxs.length) return seq.length;
+        const lo = idxs[0] + 1;
+        const hi = idxs[idxs.length - 1] + 1;
+        return lo + Math.floor(Math.random() * (hi - lo + 1));
+      };
+
+      added.slice().sort((a, b) => autoSec(b) - autoSec(a)).forEach(s => {
+        let r;
+        if (roundIds.length) {
+          r = roundIds.reduce((best, x) => (roundSum[x] < roundSum[best] ? x : best), roundIds[0]);
+        }
+        const item = { ...s, kind: "filler", round: r, locked: false };
+        if (r === undefined) {
+          seq.push(item);
+        } else {
+          seq.splice(insertIdx(r), 0, item);
+          roundSum[r] += autoSec(s);
+        }
+      });
+
+      return { playlist: seq, warnings, added, removedCount: removed.length };
+    }
+    // ===== AUTO PURE END =====
+
+    let autoTitleSel = new Set();
+    let autoReqSel = [];
+
+    function renderAutoPanel() {
+      const wrap = document.getElementById("autoTitleChips");
+      const picked = Array.from(autoTitleSel);
+      wrap.innerHTML = picked.length
+        ? picked.map(i => `<span class="chip on">${escapeHtml(allSongs[i].title)}<span class="chip-x" onclick="removeAutoTitle(${i})">✕</span></span>`).join("")
+        : `<span class="search-guide">선택한 타겟곡이 없습니다.</span>`;
+
+      const rc = document.getElementById("reqChips");
+      rc.innerHTML = autoReqSel.length
+        ? autoReqSel.map(i => `<span class="chip on">${escapeHtml(allSongs[i].title)}<span class="chip-x" onclick="removeAutoReq(${i})">✕</span></span>`).join("")
+        : `<span class="search-guide">선택한 필수곡이 없습니다.</span>`;
+    }
+
+    function refreshAutoUI() {
+      renderAutoPanel();
+      renderAutoTitleResults();
+      renderAutoReqResults();
+    }
+
+    function renderAutoTitleResults() {
+      const q = (document.getElementById("targetSearchInput").value || "").trim();
+      const el = document.getElementById("targetResults");
+      if (!compactKey(q) || allSongs.length === 0) {
+        el.innerHTML = "";
+        return;
+      }
+      const matched = allSongs
+        .map((s, i) => ({ s, i }))
+        .filter(x => !autoTitleSel.has(x.i) && !autoReqSel.includes(x.i) && songMatchesQuery(x.s, q))
+        .sort((a, b) => Number(b.s.isTitle) - Number(a.s.isTitle))
+        .slice(0, 6);
+      el.innerHTML = matched.length
+        ? matched.map(({ s, i }) => `
+            <div class="req-item">
+              <span>${escapeHtml(s.title)} ${s.isTitle ? '<span class="title-badge">타이틀</span>' : ""} <small>${escapeHtml(s.durationStr || "")}</small></span>
+              <button type="button" class="btn-add" onclick="addAutoTitle(${i})">+ 타겟</button>
+            </div>`).join("")
+        : `<div class="search-guide">일치하는 곡이 없습니다.</div>`;
+    }
+
+    function addAutoTitle(i) {
+      autoTitleSel.add(i);
+      autoReqSel = autoReqSel.filter(x => x !== i);
+      refreshAutoUI();
+    }
+
+    function removeAutoTitle(i) {
+      autoTitleSel.delete(i);
+      refreshAutoUI();
+    }
+
+    function renderAutoReqResults() {
+      const q = (document.getElementById("reqSearchInput").value || "").trim();
+      const el = document.getElementById("reqResults");
+      if (!compactKey(q) || allSongs.length === 0) {
+        el.innerHTML = "";
+        return;
+      }
+      const matched = allSongs
+        .map((s, i) => ({ s, i }))
+        .filter(x => !autoTitleSel.has(x.i) && !autoReqSel.includes(x.i) && songMatchesQuery(x.s, q))
+        .slice(0, 6);
+      el.innerHTML = matched.length
+        ? matched.map(({ s, i }) => `
+            <div class="req-item">
+              <span>${escapeHtml(s.title)} <small>${escapeHtml(s.durationStr || "")}</small></span>
+              <button type="button" class="btn-add" onclick="addAutoReq(${i})">+ 필수</button>
+            </div>`).join("")
+        : `<div class="search-guide">일치하는 곡이 없습니다.</div>`;
+    }
+
+    function addAutoReq(i) {
+      if (!autoReqSel.includes(i) && !autoTitleSel.has(i)) autoReqSel.push(i);
+      refreshAutoUI();
+    }
+
+    function removeAutoReq(i) {
+      autoReqSel = autoReqSel.filter(x => x !== i);
+      refreshAutoUI();
+    }
+
+    let autoSig = "";
+
+    function toggleLock(idx) {
+      const it = playlist[idx];
+      if (!it || it.kind !== "filler") return;
+      it.locked = !it.locked;
+      renderPlaylist();
+    }
+
+    function buildAutoPlaylist(force) {
+      const msg = document.getElementById("autoResultMsg");
+      const setMsg = (text, cls) => {
+        msg.textContent = text;
+        msg.className = `auto-msg ${cls}`;
+      };
+
+      if (allSongs.length === 0) {
+        setMsg("곡 데이터를 아직 불러오지 못했어요. 상단 '시트 데이터 새로고침'을 눌러 주세요.", "warn");
+        return;
+      }
+
+      const targetIdx = Array.from(autoTitleSel);
+      const targets = targetIdx.map(i => allSongs[i]).filter(Boolean);
+      if (targets.length === 0) {
+        setMsg("타겟곡을 한 곡 이상 선택해 주세요.", "warn");
+        return;
+      }
+
+      const repeat = Math.max(1, Math.min(10, Math.floor(Number(document.getElementById("autoRepeatInput").value) || 3)));
+      const targetMin = getTargetMin();
+      const targetSec = targetMin * 60;
+      const position = document.getElementById("autoPositionSelect").value;
+      const required = autoReqSel.map(i => allSongs[i]).filter(Boolean);
+      const sig = JSON.stringify([targetIdx, autoReqSel.slice(), repeat, position]);
+      const hasFillers = playlist.some(it => it.kind === "filler");
+
+      const describe = () => {
+        const totalSec = playlist.reduce((a, s) => a + autoSec(s), 0);
+        const diff = totalSec - targetSec;
+        const diffText = diff >= 0 ? `목표보다 +${formatSecToMinSec(diff)}` : `목표보다 -${formatSecToMinSec(-diff)}`;
+        return `총 ${playlist.length}곡, ${formatSecToMinSec(totalSec)} (${diffText})`;
+      };
+
+      // 같은 설정으로 다시 추천: 확정하지 않은 추천곡만 새로 뽑음
+      if (hasFillers && sig === autoSig) {
+        const unlocked = playlist.filter(it => it.kind === "filler" && !it.locked).length;
+        if (unlocked === 0) {
+          setMsg("확정하지 않은 추천곡이 없어요. 바꾸고 싶은 곡은 [확정]을 해제해 주세요.", "warn");
+          return;
+        }
+        const res = autoReroll({ allSongs, playlist, targetSec });
+        playlist = res.playlist;
+        renderPlaylist();
+        updatePlaylistSummary();
+        updateOutput();
+        const lockedCnt = playlist.filter(it => it.kind === "filler" && it.locked).length;
+        const text = `확정한 추천곡 ${lockedCnt}곡은 그대로 두고, ${res.removedCount}곡을 새 추천곡 ${res.added.length}곡으로 바꿨어요. → ${describe()}`;
+        setMsg(res.warnings.length ? `${text} ${res.warnings.join(" ")}` : text, res.warnings.length ? "warn" : "ok");
+        return;
+      }
+
+      if (playlist.length > 0 && force !== true) {
+        const ask = hasFillers
+          ? "타겟곡/필수곡 설정이 바뀌어서 처음부터 다시 구성해요. 확정한 곡도 초기화됩니다."
+          : "현재 플레이리스트를 지우고 자동 구성한 곡으로 바꿔요.";
+        msg.className = "auto-msg warn";
+        msg.innerHTML = `${escapeHtml(ask)} <button type="button" class="btn-add" style="margin:4px 4px 0 0;" onclick="buildAutoPlaylist(true)">네, 새로 구성</button><button type="button" class="btn-secondary" style="margin-top:4px;" onclick="document.getElementById('autoResultMsg').className='auto-msg'">취소</button>`;
+        return;
+      }
+
+      const result = autoBuildRounds({ allSongs, targets, required, repeat, targetSec, position });
+
+      playlist = result.rounds.flatMap((rd, r) => rd.map(s => ({
+        ...s,
+        round: r,
+        kind: targets.includes(s) ? "target" : (required.includes(s) ? "required" : "filler"),
+        locked: false
+      })));
+      autoSig = sig;
+
+      renderPlaylist();
+      updatePlaylistSummary();
+      updateOutput();
+
+      const text = `타겟곡 ${targets.length}곡×${repeat}회 · 필수곡 ${required.length}곡 · 추천곡 ${result.fillers.length}곡 → ${describe()}. 링크 ${repeat}개로 나뉩니다.`;
+      setMsg(result.warnings.length ? `${text} ${result.warnings.join(" ")}` : text, result.warnings.length ? "warn" : "ok");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    window.addEventListener("hashchange", () => location.reload());
+
+    if (!initFanMode()) {
+      renderAutoPanel();
+      renderPlaylist();
+      updatePlaylistSummary();
+      updateOutput();
+      loadSongsFromSheet();
+    }
+  </script>
+</body>
+</html>
